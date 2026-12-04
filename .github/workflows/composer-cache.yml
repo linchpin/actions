@@ -1,0 +1,65 @@
+# Composer cache (v4)
+#
+# Saves the Composer download cache on the default branch, where a release
+# deploy can restore it.
+#
+# A cache belongs to the ref that saved it, and a run can restore only from its
+# own ref or the default branch. A production deploy runs on its release tag, a
+# new ref every time, so the cache build.yml saves there is never seen again,
+# and every release built from an empty cache: each locked package downloaded
+# afresh, a burst a private registry can answer with HTTP 429. This saves under
+# the same key build.yml looks up (setup-wp-php's, on the same runner and PHP),
+# so the deploy restores it exactly, or falls back to the newest one and
+# downloads only what changed.
+#
+# `--download-only` fills the cache without installing anything into vendor/.
+
+name: Composer cache
+
+on:
+  workflow_call:
+    inputs:
+      php_version:
+        description: "PHP version. Must be the one the deploy builds with: defaults to vars.PHP_VERSION, as build.yml does"
+        required: false
+        default: ""
+        type: string
+      working_directory:
+        description: "Directory containing composer.json and composer.lock"
+        required: false
+        default: "."
+        type: string
+      runner:
+        description: "Runner label. Must be the deploy's: caches do not cross between GitHub-hosted runners and Blacksmith or Depot. Defaults to vars.RUNNER, then ubuntu-latest"
+        required: false
+        default: ""
+        type: string
+    secrets:
+      PACKAGIST_COMPOSER_AUTH_JSON:
+        description: "COMPOSER_AUTH JSON for packagist.linchpin.com"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    name: Save the Composer cache
+    # Without a PHP version the key cannot match the deploy's, so there is
+    # nothing worth saving.
+    if: ${{ inputs.php_version != '' || vars.PHP_VERSION != '' }}
+    runs-on: ${{ inputs.runner || vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Download the locked packages into the cache
+        uses: linchpin/actions/actions/setup-wp-php@v4
+        with:
+          php-version: ${{ inputs.php_version || vars.PHP_VERSION }}
+          working-directory: ${{ inputs.working_directory }}
+          composer-auth: ${{ secrets.PACKAGIST_COMPOSER_AUTH_JSON }}
+          composer-args: "--prefer-dist --no-progress --no-interaction --download-only"
