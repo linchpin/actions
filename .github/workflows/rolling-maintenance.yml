@@ -80,11 +80,21 @@ on:
         required: false
         default: ""
         type: string
+      composer_cache:
+        description: "Save the Composer cache on the default branch when a push there changes composer.lock, so the release deploy restores it"
+        required: false
+        default: true
+        type: boolean
+      php_version:
+        description: "PHP version the deploy builds with, for the Composer cache key. Defaults to vars.PHP_VERSION, as build.yml does"
+        required: false
+        default: ""
+        type: string
     secrets:
       GH_BOT_TOKEN:
         required: true
       PACKAGIST_COMPOSER_AUTH_JSON:
-        description: "COMPOSER_AUTH JSON for resolve-merge, for packagist.linchpin.com"
+        description: "COMPOSER_AUTH JSON for resolve-merge and the Composer cache, for packagist.linchpin.com"
         required: false
       NPM_READ_TOKEN:
         description: "npm read token for resolve-merge, for private @linchpinagency packages"
@@ -249,3 +259,25 @@ jobs:
         run: |
           echo "::error::\`$BRANCH\` is $BEHIND commit(s) behind production, since $SINCE, and could not be brought up to date. #$ISSUE says why."
           exit 1
+
+  # Production deploys run on their release tag, which can restore a cache only
+  # from itself or the default branch, so this saves one there whenever the lock
+  # moves. On any other push the job is skipped, which bills nothing. The push
+  # payload lists at most 20 commits; a lock change past that is missed, and the
+  # next release deploy downloads from scratch as it did before.
+  composer-cache:
+    name: Composer cache
+    if: >-
+      inputs.composer_cache &&
+      github.event_name == 'push' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (
+        contains(toJSON(github.event.commits.*.modified), 'composer.lock') ||
+        contains(toJSON(github.event.commits.*.added), 'composer.lock'))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/composer-cache.yml
+    with:
+      php_version: ${{ inputs.php_version }}
+      runner: ${{ inputs.runner }}
+    secrets:
+      PACKAGIST_COMPOSER_AUTH_JSON: ${{ secrets.PACKAGIST_COMPOSER_AUTH_JSON }}

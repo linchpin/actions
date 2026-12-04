@@ -46,6 +46,10 @@ inputs:
     description: "Run the Composer install (true/false). Set false to get the pinned PHP and a warm Composer cache without installing — used by the remote-plugin-install build, where the server resolves packages from composer.lock and installing them on the runner would only be thrown away."
     required: false
     default: "true"
+  max-parallel-downloads:
+    description: "How many packages Composer downloads at once (COMPOSER_MAX_PARALLEL_HTTP). Composer's own default is 12, a burst a WordPress-backed registry can answer with HTTP 429"
+    required: false
+    default: "4"
 
 runs:
   using: "composite"
@@ -91,6 +95,8 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         COMPOSER_AUTH_INPUT: ${{ inputs.composer-auth }}
+        COMPOSER_ARGS: ${{ inputs.composer-args }}
+        MAX_PARALLEL_DOWNLOADS: ${{ inputs.max-parallel-downloads }}
       run: |
         if [ ! -f composer.json ]; then
           echo "::notice::No composer.json in '${{ inputs.working-directory }}' — skipping Composer install"
@@ -103,5 +109,26 @@ runs:
         if [ "${{ inputs.dev }}" = "no" ]; then
           EXTRA_ARGS="--no-dev --optimize-autoloader"
         fi
+
+        # packagist.linchpin.com answers every download through WordPress, about
+        # two seconds of PHP each, and its host rate-limits a burst from one
+        # address: Composer's default of 12 at once has failed release builds
+        # with HTTP 429. A value already in the job's environment wins.
+        export COMPOSER_MAX_PARALLEL_HTTP="${COMPOSER_MAX_PARALLEL_HTTP:-$MAX_PARALLEL_DOWNLOADS}"
+
+        # One retry, and only for a rate limit. Every archive that did download is
+        # already in Composer's cache, so the second pass fetches only the rest.
+        # The wait outlasts the short block the registry's host applies after a
+        # 429, during which it answers 403.
+        log="$(mktemp)"
         # shellcheck disable=SC2086
-        composer install ${{ inputs.composer-args }} $EXTRA_ARGS
+        if composer install $COMPOSER_ARGS $EXTRA_ARGS 2>&1 | tee "$log"; then
+          exit 0
+        fi
+        if ! grep -qE 'HTTP/[0-9.]+ 429' "$log"; then
+          exit 1
+        fi
+        echo "::warning::A package registry rate-limited the downloads (HTTP 429). Retrying once in 60 seconds."
+        sleep 60
+        # shellcheck disable=SC2086
+        composer install $COMPOSER_ARGS $EXTRA_ARGS
