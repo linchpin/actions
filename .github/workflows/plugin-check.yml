@@ -108,10 +108,8 @@ jobs:
       PHP_VERSION: ${{ inputs.php_version || vars.PHP_VERSION || '8.2' }}
 
     steps:
-      # The four steps below build. Given an `artifact` they are skipped, and on
-      # a Blacksmith runner that is most of the saving: Blacksmith registers as
-      # self-hosted, so setup-php installs PHP through apt there instead of
-      # downloading a prebuilt one, at about two minutes a job.
+      # The four steps below build. Given an `artifact` they are skipped, which
+      # saves the PHP, Node and Composer installs and the build itself.
       - uses: actions/checkout@v7
         if: inputs.artifact == ''
 

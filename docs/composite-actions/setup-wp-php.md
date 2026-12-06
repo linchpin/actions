@@ -28,7 +28,8 @@ steps:
 - **Production by default.** `dev` defaults to `no`, so require-dev packages are not installed. Pass `yes` for anything that runs tests or linters.
 - **No `composer.json`, no install.** The step notes `No composer.json in '<directory>' — skipping Composer install` and succeeds.
 - **`install: false`** gives the pinned PHP and a warm cache without installing anything. `build.yml` uses it when `REMOTE_PLUGIN_INSTALL` is `true`, since the server installs those packages.
-- **Blacksmith and Depot runners.** They register as self-hosted, so `setup-php` would install a missing PHP through apt. On a runner whose name starts with `blacksmith-` or `depot-`, the action turns on `setup-php`'s experimental `use_builds_cache` so it unpacks a prebuilt PHP instead; on any other runner the setting stays off. See [Choosing a runner](../getting-started/choosing-a-runner.md).
+- **Prebuilt PHP.** GitHub-hosted runners unpack a prebuilt PHP. Blacksmith and Depot register as self-hosted, so `setup-php` would install a missing PHP through apt; on a runner whose name starts with `blacksmith-` or `depot-`, the action turns on `setup-php`'s experimental `use_builds_cache` so it unpacks the prebuilt PHP too. Every other runner keeps setup-php's default. See [Choosing a runner](../getting-started/choosing-a-runner.md).
+- **A failed PHP install is tried once more.** A composite step cannot carry `timeout-minutes`, so a stalled install runs until something stops it: put `timeout-minutes` on the step that uses this action, as `php-checks.yml` does.
 - **`composer-args` is split on spaces**, so pass flags, not quoted values containing spaces.
 
 ## Inputs
