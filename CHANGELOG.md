@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.29.1](https://github.com/linchpin/actions/compare/v4.29.0...v4.29.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **LINCHPIN-6446:** Install prebuilt PHP on GitHub-hosted runners and time out a stall ([92e848e](https://github.com/linchpin/actions/commit/92e848e7d23ea7743e03bbf8c4f9f25a0293bf8d))
+* **LINCHPIN-6446:** Install prebuilt PHP on GitHub-hosted runners and time out a stall ([02a2f54](https://github.com/linchpin/actions/commit/02a2f54f5f6acb90ad6d75089633af7b93e0272b))
+
 ## [4.29.0](https://github.com/linchpin/actions/compare/v4.28.3...v4.29.0) (2026-11-27)
 
 
