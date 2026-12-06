@@ -80,7 +80,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # PHP and a warm Composer install take about a minute. The cap fails a
+      # stalled PHP install here rather than at the job's timeout, with room
+      # for a cold Composer cache.
       - uses: linchpin/actions/actions/setup-wp-php@v4
+        timeout-minutes: 8
         with:
           php-version: ${{ inputs.php_version || vars.PHP_VERSION || '8.2' }}
           extensions: ${{ inputs.php_extensions }}
@@ -142,18 +146,37 @@ jobs:
 
       # Runtime behaviour can differ across versions in a way parsing cannot, so
       # the suite also runs on the newest supported release. Swapping the CLI in
-      # place costs seconds; a matrix job costs a whole billed minute.
+      # place costs seconds; a matrix job costs a whole billed minute. The cap
+      # fails a stalled install in minutes, and a second attempt follows a
+      # stall or a failed download.
       - name: Install PHP ${{ inputs.php_extra_version }}
+        id: php-extra
         if: ${{ !cancelled() && inputs.php_extra_version != '' && inputs.run_phpunit }}
+        timeout-minutes: 3
+        continue-on-error: true
         uses: shivammathur/setup-php@v2
         env:
-          # Prebuilt PHP on Blacksmith and Depot; see actions/setup-wp-php.
-          use_builds_cache: ${{ startsWith(runner.name, 'blacksmith-') || startsWith(runner.name, 'depot-') }}
+          # Prebuilt PHP everywhere it works; see actions/setup-wp-php.
+          use_builds_cache: ${{ (startsWith(runner.name, 'blacksmith-') || startsWith(runner.name, 'depot-')) && 'true' || '' }}
         with:
           php-version: ${{ inputs.php_extra_version }}
           extensions: ${{ inputs.php_extensions }}
           coverage: none
 
+      - name: Install PHP ${{ inputs.php_extra_version }} (second attempt)
+        id: php-extra-retry
+        if: ${{ !cancelled() && steps.php-extra.outcome == 'failure' }}
+        timeout-minutes: 3
+        uses: shivammathur/setup-php@v2
+        env:
+          use_builds_cache: ${{ (startsWith(runner.name, 'blacksmith-') || startsWith(runner.name, 'depot-')) && 'true' || '' }}
+        with:
+          php-version: ${{ inputs.php_extra_version }}
+          extensions: ${{ inputs.php_extensions }}
+          coverage: none
+
+      # Only once the second runtime is in place: otherwise this would run the
+      # suite on the first runtime again and pass.
       - name: PHPUnit on PHP ${{ inputs.php_extra_version }}
-        if: ${{ !cancelled() && inputs.php_extra_version != '' && inputs.run_phpunit }}
+        if: ${{ !cancelled() && (steps.php-extra.outcome == 'success' || steps.php-extra-retry.outcome == 'success') }}
         run: vendor/bin/phpunit

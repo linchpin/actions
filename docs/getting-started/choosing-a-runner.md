@@ -28,7 +28,9 @@ jobs:
 
 ## Blacksmith and Depot
 
-Blacksmith and Depot runners register as self-hosted, so `shivammathur/setup-php` installs any PHP the image lacks through apt instead of unpacking a prebuilt build. That takes a minute or more for PHP 8.5, and about two minutes a job on Blacksmith. [`setup-wp-php`](../composite-actions/setup-wp-php.md), `php-checks.yml` and `validate-composer.yml` turn on setup-php's experimental `use_builds_cache` when the runner's name starts with `blacksmith-` or `depot-`. That gets the prebuilt PHP back. The check is on the runner name because the option fails the step on any other self-hosted runner. On GitHub-hosted runners it changes nothing.
+`shivammathur/setup-php` unpacks a prebuilt PHP on GitHub-hosted runners, in seconds. Blacksmith and Depot runners register as self-hosted, so there it installs any PHP the image lacks from the ondrej/php PPA through apt instead. That takes a minute or more for PHP 8.5, and stalls outright when the PPA is slow. [`setup-wp-php`](../composite-actions/setup-wp-php.md), `php-checks.yml` and `validate-composer.yml` turn on setup-php's experimental `use_builds_cache` when the runner's name starts with `blacksmith-` or `depot-`, which gets the prebuilt PHP back. The check is on the runner name because the option fails the step on any other self-hosted runner.
+
+Every other runner is sent an empty value, never `false`. setup-php reads an explicit `false` as "use apt", even on a GitHub-hosted runner.
 
 `plugin-check.yml` can skip PHP entirely. Pass it a prebuilt zip with `artifact` and it skips the checkout, PHP, Node and build steps. See [`plugin-check.yml`](../workflows/plugin-check.md).
 

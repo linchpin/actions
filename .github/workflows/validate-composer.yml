@@ -51,11 +51,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
+      # Seconds normally; the cap fails a stalled install before the job's.
       - name: Setup PHP
+        timeout-minutes: 3
         uses: shivammathur/setup-php@v2
         env:
-          # Prebuilt PHP on Blacksmith and Depot; see actions/setup-wp-php.
-          use_builds_cache: ${{ startsWith(runner.name, 'blacksmith-') || startsWith(runner.name, 'depot-') }}
+          # Prebuilt PHP everywhere it works; see actions/setup-wp-php.
+          use_builds_cache: ${{ (startsWith(runner.name, 'blacksmith-') || startsWith(runner.name, 'depot-')) && 'true' || '' }}
         with:
           php-version: ${{ inputs.php_version || vars.PHP_VERSION || '8.5' }}
           coverage: none

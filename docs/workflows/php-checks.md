@@ -36,7 +36,7 @@ The checks call the plugin's own Composer scripts rather than tools of their own
 ## Behaviour notes
 
 - **PHPCS needs a pull request.** It diffs the base branch, so on any other event it is skipped whatever `run_phpcs` says. The step also runs `composer validate --no-check-all` first, so an invalid `composer.json` fails it.
-- **The second runtime runs PHPUnit only.** Parse lint, PHPStan and PHPCS run once, on the primary version. The extra version is swapped in place with `setup-php`, which costs seconds where a matrix job costs a billed minute.
+- **The second runtime runs PHPUnit only.** Parse lint, PHPStan and PHPCS run once, on the primary version. The extra version is swapped in place with `setup-php`, which costs seconds where a matrix job costs a billed minute. Each PHP install has a step timeout, so a stalled one fails in minutes rather than at the job's 15, and the extra version gets a second attempt.
 - **Repo-specific checks stay in the caller**, as their own job.
 - The job times out after 15 minutes.
 
