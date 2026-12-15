@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.30.0](https://github.com/linchpin/actions/compare/v4.29.1...v4.30.0) (2026-12-15)
+
+
+### Features
+
+* **LINCHPIN-6566:** Write WP_ENVIRONMENT_TYPE on a WP Engine dev before Safety Net ([fc531a0](https://github.com/linchpin/actions/commit/fc531a0d77f1fe715a1f8e56aa132d7415955e46))
+* **LINCHPIN-6566:** Write WP_ENVIRONMENT_TYPE on a WP Engine dev before Safety Net ([1acd9b8](https://github.com/linchpin/actions/commit/1acd9b8e22f9b0c7f9f29e60714e5f4ab1b5a8d8))
+
 ## [4.29.1](https://github.com/linchpin/actions/compare/v4.29.0...v4.29.1) (2026-12-06)
 
 
