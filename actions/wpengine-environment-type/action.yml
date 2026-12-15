@@ -1,0 +1,74 @@
+name: "WP Engine environment type (development only)"
+description: >-
+  Write WP_ENVIRONMENT_TYPE = development into a WP Engine dev's wp-config.php,
+  so Safety Net can install there. A WP Engine files copy, the first half of the
+  nightly sync on WP Engine, regenerates wp-config.php without it, and the
+  server then says it is production (LINCHPIN-6566).
+  It writes only where three things agree: the deploy is to `development`, the
+  server's own install name is `install-name`, and api.linchpin.com says WP
+  Engine calls that install a development environment. WP Engine's server
+  cannot say (WPENGINE_SITES_ENVIRONMENT is "unspecified" on every install),
+  so the last check is the one that keeps it off production. Any doubt fails
+  the deploy and writes nothing.
+
+inputs:
+  environment:
+    description: "The environment being deployed. Anything but `development`, in any case, is refused."
+    required: true
+  install-name:
+    description: "WP Engine install name (SSH user; host becomes <install>.ssh.wpengine.net)"
+    required: true
+  ssh-key:
+    description: "SSH private key for the WP Engine SSH gateway"
+    required: true
+  client-id:
+    description: "api.linchpin.com application client with deployments:write (or maintenance:read), the deployment log's"
+    required: true
+  client-secret:
+    description: "That client's secret"
+    required: true
+  api-url:
+    description: "api.linchpin.com's API base"
+    required: false
+    default: "https://api.linchpin.com/api/v1"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configure SSH connection
+      shell: bash
+      env:
+        INSTALL_NAME: ${{ inputs.install-name }}
+        SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        SSH_PATH="$HOME/.ssh"
+        SSH_HOST="$INSTALL_NAME.ssh.wpengine.net"
+        mkdir -p "$SSH_PATH" "$SSH_PATH/ctl"
+        ssh-keyscan -t rsa "$SSH_HOST" >> "$SSH_PATH/known_hosts" 2>/dev/null
+        echo "$SSH_KEY" > "$SSH_PATH/wpengine_environment_type"
+        chmod 700 "$SSH_PATH"
+        chmod 644 "$SSH_PATH/known_hosts"
+        chmod 600 "$SSH_PATH/wpengine_environment_type"
+        # Its own alias, so it never collides with another action's Host block
+        # in the same job.
+        cat >> "$SSH_PATH/config" <<END
+          Host wpengineenvtype
+          HostName $SSH_HOST
+          User $INSTALL_NAME
+          IdentityFile $SSH_PATH/wpengine_environment_type
+          StrictHostKeyChecking no
+          ControlMaster auto
+          ControlPath $SSH_PATH/ctl/%C
+          ControlPersist 60
+        END
+
+    - name: Check, then write the environment type
+      shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+        INSTALL_NAME: ${{ inputs.install-name }}
+        CLIENT_ID: ${{ inputs.client-id }}
+        CLIENT_SECRET: ${{ inputs.client-secret }}
+        API_URL: ${{ inputs.api-url }}
+        SSH_ALIAS: wpengineenvtype
+      run: bash "${{ github.action_path }}/wpengine-environment-type.sh"
