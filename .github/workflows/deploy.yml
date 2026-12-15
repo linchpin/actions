@@ -360,6 +360,20 @@ jobs:
           wp-path: /srv/htdocs
           version: ${{ inputs.safety_net_version }}
 
+      # A WP Engine files copy (the nightly sync's first half) regenerates
+      # wp-config.php without WP_ENVIRONMENT_TYPE, so the server says it is
+      # production and Safety Net refuses. Put it back first, only on an
+      # install WP Engine itself calls development (LINCHPIN-6566).
+      - name: Environment type (WP Engine)
+        if: ${{ inputs.safety_net && vars.HOST == 'wpengine' }}
+        uses: linchpin/actions/actions/wpengine-environment-type@v4
+        with:
+          environment: ${{ inputs.environment }}
+          install-name: ${{ vars.INSTALL_NAME }}
+          ssh-key: ${{ secrets.SSH_KEY }}
+          client-id: ${{ secrets.DEPLOYMENTS_API_CLIENT_ID }}
+          client-secret: ${{ secrets.DEPLOYMENTS_API_CLIENT_SECRET }}
+
       - name: Safety Net (WP Engine)
         if: ${{ inputs.safety_net && vars.HOST == 'wpengine' }}
         uses: linchpin/actions/actions/safety-net@v4

@@ -41,6 +41,18 @@ Between deploys the files stay put. A nightly sync copies the database and
 uploads, not code, so the first request after the next sync runs the scrub
 again.
 
+## On WP Engine
+
+A WP Engine files copy, the first half of the nightly sync there, replaces the
+whole install: `wp-config.php` comes back without `WP_ENVIRONMENT_TYPE`, and
+`mu-plugins/` without Safety Net. So before Safety Net, a WP Engine deploy runs
+the [wpengine-environment-type](../composite-actions/wpengine-environment-type.md)
+action, which writes `WP_ENVIRONMENT_TYPE` = `development` back. It writes only
+when the deploy is to `development`, the server's own install name is
+`INSTALL_NAME`, and api.linchpin.com says WP Engine calls that install a
+development environment. It asks with the `DEPLOYMENTS_API_CLIENT_ID` client
+the deployment log already uses. Any doubt fails the deploy and writes nothing.
+
 ## Caveats
 
 - **It is an mu-plugin on purpose.** The nightly sync replaces the active
@@ -63,6 +75,9 @@ again.
 | `Could not download … Is … released on linchpin/safety-net, with safety-net.zip attached?` | `safety_net_version` names a release that does not exist or has no zip yet. The Safety Net release attaches its zip once its tests pass. |
 | `safety-net.zip on … holds safety-net.php version '…', not ….` | The release's zip and its tag disagree. Pick another `safety_net_version`. |
 | `The server says its environment type is '…', not development, so Safety Net was not installed.` | Set `WP_ENVIRONMENT_TYPE` to `development` on the dev server. |
+| `WP Engine says … is a '…' environment, not a development one, so WP_ENVIRONMENT_TYPE was not written.` | The development environment's `INSTALL_NAME` names an install WP Engine does not call development. Point it at the development install. |
+| `The server says it is install '…', not …, so WP_ENVIRONMENT_TYPE was not written.` | The SSH key reached another install than `INSTALL_NAME`. Check the variable and the key. |
+| `Writing WP_ENVIRONMENT_TYPE on WP Engine needs the DEPLOYMENTS_API_CLIENT_ID and DEPLOYMENTS_API_CLIENT_SECRET secrets…` | Pass the organization secrets to the caller (`secrets: inherit`). |
 | `Could not list the sites on the server.` | WP-CLI could not load WordPress; the last lines of its output follow the error. |
 | `…: users and orders not deleted` and similar, per site | That site did not finish after three loads. The reason names the missing step. `SAFETY_NET_DELETE_DATA keeps its users and orders` means the site's Safety Net configuration keeps them; `Send emails is switched on` means emails are enabled. |
 | `Safety Net has not finished on N site(s), so nothing was deployed.` | The summary of the per-site errors above it. |
