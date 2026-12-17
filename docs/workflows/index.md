@@ -10,6 +10,7 @@ Every workflow a site or plugin repository can call, as `uses: linchpin/actions/
 | --- | --- | --- |
 | [build.yml](build.md) | Builds Composer, themes and plugins in one job into a deploy-ready `release` artifact, and can attach `release.zip` to a GitHub release | Called by `deploy.yml`; rarely called directly |
 | [deploy.yml](deploy.md) | Deploys a fresh build, builds and archives a release, or redeploys a release's zip to Pressable, WP Engine or Cloudways | `push` (staging), `release: published` (production), `workflow_dispatch` (rollback, Sisyphus) |
+| [composer-cache.yml](composer-cache.md) | Saves the Composer download cache on the default branch, where a release deploy can restore it | Called by `rolling-maintenance.yml`; otherwise `push` to the default branch with `paths: [composer.lock]` |
 | [deploy-continue.yml](deploy-continue.md) | Finishes a `do_backup` deploy once the backup completes | `workflow_dispatch` from api.linchpin.com |
 
 ## Pull request checks
