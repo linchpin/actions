@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.31.0](https://github.com/linchpin/actions/compare/v4.30.0...v4.31.0) (2026-12-17)
+
+
+### Features
+
+* **NO-TASK:** Pace Composer downloads and save the cache where release deploys can restore it ([70aba7d](https://github.com/linchpin/actions/commit/70aba7d191ed1d62ca4b5bd2c0a5951b81413078))
+* **NO-TASK:** Pace Composer downloads and save the cache where release deploys can restore it ([8a9b4fc](https://github.com/linchpin/actions/commit/8a9b4fc7ab92b01df5fdc468c844a857692f1434))
+
 ## [4.30.0](https://github.com/linchpin/actions/compare/v4.29.1...v4.30.0) (2026-12-15)
 
 
