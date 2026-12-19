@@ -3,7 +3,7 @@ title: Security overrides
 access: internal
 ---
 
-How Linchpin fixes an advisory in a transitive npm package, why an `overrides` entry is a security floor and not a dependency, and how one comes out. This page is internal: it names client repositories and the evidence behind the December 2026 change. The rules themselves live in the [`security-updates` skill](https://github.com/linchpin/skills/blob/main/skills/security-updates/SKILL.md) and the *Security fixes* section of the [Renovate preset README](https://github.com/linchpin/renovatebot-config#security-fixes); see also [Renovate presets](../renovate-presets.md).
+How Linchpin fixes an advisory in a transitive npm package, why an `overrides` entry is a security floor and not a dependency, and how one comes out. This page is internal: it records the evidence behind the December 2026 change, drawn from Linchpin's own and client repositories. The rules themselves live in the [`security-updates` skill](https://github.com/linchpin/skills/blob/main/skills/security-updates/SKILL.md) and the *Security fixes* section of the [Renovate preset README](https://github.com/linchpin/renovatebot-config#security-fixes); see also [Renovate presets](../renovate-presets.md).
 
 ## The short version
 
