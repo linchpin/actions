@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.31.1](https://github.com/linchpin/actions/compare/v4.31.0...v4.31.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **LINCHPIN-6670:** Stop PHP notices printing on WP Engine development installs ([7df6432](https://github.com/linchpin/actions/commit/7df6432dc8ece6901fe228dc7bf19a940a8d4e21))
+* **LINCHPIN-6670:** Stop PHP notices printing on WP Engine development installs ([720aea7](https://github.com/linchpin/actions/commit/720aea75bd53696f94db09dc4de355a4d868ee03))
+
 ## [4.31.0](https://github.com/linchpin/actions/compare/v4.30.0...v4.31.0) (2026-12-17)
 
 
