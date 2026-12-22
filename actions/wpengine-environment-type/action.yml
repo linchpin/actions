@@ -10,6 +10,9 @@ description: >-
   cannot say (WPENGINE_SITES_ENVIRONMENT is "unspecified" on every install),
   so the last check is the one that keeps it off production. Any doubt fails
   the deploy and writes nothing.
+  On a development install it also writes WP_DEBUG_DISPLAY = false unless
+  wp-config.php already defines it, so PHP notices stop printing on the page
+  (LINCHPIN-6670).
 
 inputs:
   environment:

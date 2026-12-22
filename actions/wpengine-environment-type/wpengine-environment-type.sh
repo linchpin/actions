@@ -13,6 +13,12 @@
 # The third is the one that keeps it off production: WP Engine's server does
 # not know its own role. Anything else fails the deploy, writing nothing.
 #
+# On a development install it also writes WP_DEBUG_DISPLAY = false, unless
+# wp-config.php already defines it (LINCHPIN-6670). With no WP_DEBUG and the
+# environment type development, WordPress turns WP_DEBUG on, and display
+# defaults to on, so every notice and deprecation printed on the page. They
+# still reach the server's error log.
+#
 # Env: ENVIRONMENT, INSTALL_NAME, CLIENT_ID, CLIENT_SECRET, API_URL, SSH_ALIAS.
 # WP_PATH overrides sites/<install>, relative to the SSH home (for tests).
 
@@ -28,6 +34,22 @@ WP_PATH="${WP_PATH:-sites/$INSTALL_NAME}"
 
 remote() {
 	ssh "$SSH_ALIAS" 'bash -s' <<<"cd $WP_PATH || exit 9; $1"
+}
+
+# Keep PHP notices off the page on development. wp config reads and writes
+# wp-config.php without loading WordPress, so this works on a site that errors.
+# A value already there, true or false, is someone's choice and stays. Display
+# is cosmetic, so a failed write warns rather than failing the deploy.
+hide_php_notices() {
+	if remote "wp config has WP_DEBUG_DISPLAY --type=constant 2>/dev/null"; then
+		echo "$INSTALL_NAME already defines WP_DEBUG_DISPLAY. Leaving it as it is."
+		return 0
+	fi
+	echo "➤ Writing WP_DEBUG_DISPLAY = false on $INSTALL_NAME"
+	if ! remote "wp config set WP_DEBUG_DISPLAY false --raw --type=constant --anchor='# WP Engine Settings' --placement=before 2>&1 ||
+		wp config set WP_DEBUG_DISPLAY false --raw --type=constant 2>&1"; then
+		echo "::warning title=Environment type::wp config set could not write WP_DEBUG_DISPLAY on $INSTALL_NAME, so PHP notices still print there."
+	fi
 }
 
 # 1. The deploy's environment.
@@ -49,6 +71,7 @@ current=$(remote "wp eval '$TYPE_PHP' 2>/dev/null" | tail -n1 | tr -d '[:space:]
 	fail "Could not read the environment type on $INSTALL_NAME."
 if [ "$current" = "development" ]; then
 	echo "$INSTALL_NAME already says it is development. Nothing to write."
+	hide_php_notices
 	exit 0
 fi
 echo "$INSTALL_NAME says it is '${current:-unknown}'. Checking before writing development."
@@ -94,3 +117,4 @@ if [ "$after" != "development" ]; then
 fi
 
 echo "::notice title=Environment type::$INSTALL_NAME is development again (it said '${current:-unknown}')."
+hide_php_notices

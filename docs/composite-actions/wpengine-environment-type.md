@@ -25,6 +25,20 @@ otherwise:
 A server that already says `development` is left alone, and the api is not
 asked.
 
+## PHP notices
+
+On a development install, whether it already said `development` or was just
+set, it also writes `WP_DEBUG_DISPLAY` = `false` into `wp-config.php`. With no
+`WP_DEBUG` defined and the environment type `development`, WordPress turns
+`WP_DEBUG` on, and display defaults to on, so every PHP notice and deprecation
+printed on the page. Errors still reach the server's error log.
+
+- **A value already there stays.** When `wp-config.php` defines
+  `WP_DEBUG_DISPLAY`, true or false, it is left as it is.
+- **It works on a site that errors.** `wp config` reads and writes
+  `wp-config.php` without loading WordPress.
+- **A failed write warns.** Display is cosmetic, so the deploy carries on.
+
 ## Inputs
 
 | Input | Required | Description |
