@@ -57,6 +57,7 @@ Any other value fails the deploy with `HOST='<value>' is not supported by linchp
 
 ## Behaviour to know
 
+- **The deploy job times out after 15 minutes, or 30 on WP Engine.** WP Engine's sync unzips the release and copies every plugin and theme onto its storage, which can take 7 to 13 minutes on its own, and a development deploy runs the environment type and Safety Net before it.
 - **One deploy per environment at a time.** The deploy job's concurrency group is `deploy-<owner/repo>-<environment>` and never cancels a run in progress; `deploy-continue.yml` shares it. Callers should still add their own workflow-level group, as the example does.
 - **`maintenance_mode` reaches Pressable only**, where the Pressable API turns maintenance mode on for the sync and off afterwards, even when the sync fails. The Cloudways entrypoint puts the site in maintenance for every sync, and the WP Engine entrypoint clears maintenance mode if it is active.
 - **The health check.** On Pressable it first runs `wp mantle health` on the server, falling back to checking WordPress loads (with a warning) where Mantle lacks the command. Every host then requests `SITE_URL` up to ten times, six seconds apart; any status from 100 to 499 passes, so an auth wall or redirect is fine, while a 5xx or no connection fails the deploy. WP Engine and Cloudways skip it when `SITE_URL` is empty. `health_check: false` turns it off.

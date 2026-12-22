@@ -194,7 +194,11 @@ jobs:
     needs: [build]
     if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ${{ inputs.runner || vars.RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    # WP Engine gets 30 minutes (LINCHPIN-6671). Its deploy unzips the release
+    # and rsyncs every plugin and theme onto slow storage: 7 to 13 minutes in
+    # the sync alone, plus Safety Net and the environment type before it on
+    # development. 15 cancelled deploys seconds before they finished.
+    timeout-minutes: ${{ vars.HOST == 'wpengine' && 30 || 15 }}
     # The steps below create and update this run's deployment themselves.
     environment:
       name: ${{ inputs.environment }}
