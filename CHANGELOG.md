@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.31.2](https://github.com/linchpin/actions/compare/v4.31.1...v4.31.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **LINCHPIN-6671:** Give the deploy job 30 minutes on WP Engine ([d23a158](https://github.com/linchpin/actions/commit/d23a158bf40163f22c34ead3f4ba05a15e98bc22))
+* **LINCHPIN-6671:** Give the deploy job 30 minutes on WP Engine ([18575e6](https://github.com/linchpin/actions/commit/18575e6c8175a9f958396322e459c4aa20fc10ff))
+
 ## [4.31.1](https://github.com/linchpin/actions/compare/v4.31.0...v4.31.1) (2026-12-22)
 
 
