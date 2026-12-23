@@ -98,6 +98,9 @@ on:
       DEPLOYMENTS_API_CLIENT_SECRET:
         description: "That client's secret"
         required: false
+      DEPLOYMENTS_API_HEADER_SECRET:
+        description: "Sent to api.linchpin.com as the X-Linchpin-Deploy header, which marks the call as a deploy's"
+        required: false
 
 jobs:
   deploy:
@@ -263,3 +266,4 @@ jobs:
           environment-url: ${{ vars.SITE_URL }}
           client-id: ${{ secrets.DEPLOYMENTS_API_CLIENT_ID }}
           client-secret: ${{ secrets.DEPLOYMENTS_API_CLIENT_SECRET }}
+          header-secret: ${{ secrets.DEPLOYMENTS_API_HEADER_SECRET }}

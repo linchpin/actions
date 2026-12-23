@@ -23,6 +23,7 @@
 # Env: GH_REPO (owner/name), DEPLOYMENT_ID, STATUS (the job's: success, failure
 # or cancelled), GH_TOKEN (gh's own login otherwise), CLIENT_ID and
 # CLIENT_SECRET (an api.linchpin.com client with deployments:write),
+# HEADER_SECRET (optional, the X-Linchpin-Deploy header),
 # ENVIRONMENT_URL, API_URL, RUN_ID, ACTOR, LOG_URL, DRY_RUN (true prints the
 # report instead of sending it), GITHUB_STEP_SUMMARY.
 
@@ -141,10 +142,17 @@ if [ "$DRY_RUN" = "true" ]; then
 	exit 0
 fi
 
+# Marks the call as a deploy's for api.linchpin.com's firewall. It is not a
+# credential: the API still checks the client.
+edge_header=()
+if [ -n "${HEADER_SECRET:-}" ]; then
+	edge_header=(-H "X-Linchpin-Deploy: $HEADER_SECRET")
+fi
+
 token_request=$(jq -n --arg id "$CLIENT_ID" --arg secret "$CLIENT_SECRET" \
 	'{grant_type: "client_credentials", client_id: $id, client_secret: $secret}')
 token_response=$(curl --fail-with-body --silent --show-error --max-time 20 \
-	-X POST "$API_URL/auth/token" -H 'Content-Type: application/json' --data "$token_request") ||
+	-X POST "$API_URL/auth/token" ${edge_header[@]+"${edge_header[@]}"} -H 'Content-Type: application/json' --data "$token_request") ||
 	fail "api.linchpin.com refused the client: $token_response"
 token=$(jq -r '.access_token // empty' <<<"$token_response")
 [ -n "$token" ] || fail "api.linchpin.com issued no token."
@@ -152,6 +160,7 @@ echo "::add-mask::$token"
 
 response=$(curl --fail-with-body --silent --show-error --max-time 30 \
 	-X POST "$API_URL/deployments" \
+	${edge_header[@]+"${edge_header[@]}"} \
 	-H "Authorization: Bearer $token" \
 	-H 'Content-Type: application/json' \
 	--data-binary @- <<<"$report") ||

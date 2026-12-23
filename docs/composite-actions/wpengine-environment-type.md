@@ -48,6 +48,7 @@ printed on the page. Errors still reach the server's error log.
 | `ssh-key` | yes | Private key for the WP Engine SSH gateway |
 | `client-id` | yes | api.linchpin.com client with `deployments:write` or `maintenance:read`: `deploy.yml` passes `DEPLOYMENTS_API_CLIENT_ID` |
 | `client-secret` | yes | That client's secret |
+| `header-secret` | no | Sent as the `X-Linchpin-Deploy` header, which marks the call as a deploy's: `deploy.yml` passes `DEPLOYMENTS_API_HEADER_SECRET` |
 | `api-url` | no | api.linchpin.com's API base. Default `https://api.linchpin.com/api/v1` |
 
 ## Source

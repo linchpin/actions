@@ -167,6 +167,9 @@ on:
       DEPLOYMENTS_API_CLIENT_SECRET:
         description: "That client's secret"
         required: false
+      DEPLOYMENTS_API_HEADER_SECRET:
+        description: "Sent to api.linchpin.com as the X-Linchpin-Deploy header, which marks the call as a deploy's"
+        required: false
       SATISPRESS_USER:
         description: "Private Packagist username, used only by the REMOTE_PLUGIN_INSTALL reconcile"
         required: false
@@ -298,6 +301,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MANTLE_API_BEARER: ${{ secrets.MANTLE_API_BEARER }}
+          HEADER_SECRET: ${{ secrets.DEPLOYMENTS_API_HEADER_SECRET }}
           SITE_ID: ${{ vars.SITE_ID }}
           SITE_URL: ${{ vars.SITE_URL }}
           BRANCH: ${{ vars.BRANCH }}
@@ -328,7 +332,14 @@ jobs:
             --arg continue_workflow "$CONTINUE_WORKFLOW" \
             '$ARGS.named')
 
+          # Marks the call as a deploy's for api.linchpin.com's firewall.
+          edge_header=()
+          if [ -n "$HEADER_SECRET" ]; then
+            edge_header=(--header "X-Linchpin-Deploy: $HEADER_SECRET")
+          fi
+
           if ! answer=$(curl -sS --fail-with-body --request POST 'https://api.linchpin.com/api/v1/deployments/start' \
+            "${edge_header[@]}" \
             --header 'Content-Type: application/json' \
             --header "Authorization: Bearer $MANTLE_API_BEARER" \
             --data "$body"); then
@@ -377,6 +388,7 @@ jobs:
           ssh-key: ${{ secrets.SSH_KEY }}
           client-id: ${{ secrets.DEPLOYMENTS_API_CLIENT_ID }}
           client-secret: ${{ secrets.DEPLOYMENTS_API_CLIENT_SECRET }}
+          header-secret: ${{ secrets.DEPLOYMENTS_API_HEADER_SECRET }}
 
       - name: Safety Net (WP Engine)
         if: ${{ inputs.safety_net && vars.HOST == 'wpengine' }}
@@ -607,3 +619,4 @@ jobs:
           environment-url: ${{ vars.SITE_URL }}
           client-id: ${{ secrets.DEPLOYMENTS_API_CLIENT_ID }}
           client-secret: ${{ secrets.DEPLOYMENTS_API_CLIENT_SECRET }}
+          header-secret: ${{ secrets.DEPLOYMENTS_API_HEADER_SECRET }}
