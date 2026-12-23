@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.32.0](https://github.com/linchpin/actions/compare/v4.31.2...v4.32.0) (2026-12-23)
+
+
+### Features
+
+* **NO-TASK:** Send an identifying header with the deploy calls to api.linchpin.com ([b1a154d](https://github.com/linchpin/actions/commit/b1a154da115fb2c711a5b0e4dfd8ff15ef8db733))
+* **NO-TASK:** Send an identifying header with the deploy calls to api.linchpin.com ([991479a](https://github.com/linchpin/actions/commit/991479a1497e8a8442f5359a1c5e9a83e2516af9))
+
 ## [4.31.2](https://github.com/linchpin/actions/compare/v4.31.1...v4.31.2) (2026-12-22)
 
 
