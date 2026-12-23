@@ -30,6 +30,10 @@ inputs:
   client-secret:
     description: "That client's secret"
     required: true
+  header-secret:
+    description: "Sent as the X-Linchpin-Deploy header, which marks the call as a deploy's. Left out when empty."
+    required: false
+    default: ""
   api-url:
     description: "api.linchpin.com's API base"
     required: false
@@ -72,6 +76,7 @@ runs:
         INSTALL_NAME: ${{ inputs.install-name }}
         CLIENT_ID: ${{ inputs.client-id }}
         CLIENT_SECRET: ${{ inputs.client-secret }}
+        HEADER_SECRET: ${{ inputs.header-secret }}
         API_URL: ${{ inputs.api-url }}
         SSH_ALIAS: wpengineenvtype
       run: bash "${{ github.action_path }}/wpengine-environment-type.sh"

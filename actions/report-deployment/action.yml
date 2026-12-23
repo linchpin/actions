@@ -25,6 +25,10 @@ inputs:
     description: "That client's secret"
     required: false
     default: ""
+  header-secret:
+    description: "Sent as the X-Linchpin-Deploy header, which marks the call as a deploy's. Left out when empty."
+    required: false
+    default: ""
   api-url:
     description: "api.linchpin.com's API base"
     required: false
@@ -47,6 +51,7 @@ runs:
         ENVIRONMENT_URL: ${{ inputs.environment-url }}
         CLIENT_ID: ${{ inputs.client-id }}
         CLIENT_SECRET: ${{ inputs.client-secret }}
+        HEADER_SECRET: ${{ inputs.header-secret }}
         API_URL: ${{ inputs.api-url }}
         RUN_ID: ${{ github.run_id }}
         ACTOR: ${{ github.triggering_actor || github.actor }}
