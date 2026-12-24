@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.32.1](https://github.com/linchpin/actions/compare/v4.32.0...v4.32.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **NO-TASK:** Call the QA API on qa.linchpin.com ([2465b08](https://github.com/linchpin/actions/commit/2465b0851eddad1809ca5886a9c68e6ff48b8e75))
+* **NO-TASK:** Call the QA API on qa.linchpin.com ([988b194](https://github.com/linchpin/actions/commit/988b194a9ff6236929f0e9ac8cc701e53cab940f))
+
 ## [4.32.0](https://github.com/linchpin/actions/compare/v4.31.2...v4.32.0) (2026-12-23)
 
 
