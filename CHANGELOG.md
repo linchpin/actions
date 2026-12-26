@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.32.2](https://github.com/linchpin/actions/compare/v4.32.1...v4.32.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **NO-TASK:** Give the README bot a conventional commit message ([14d4f1a](https://github.com/linchpin/actions/commit/14d4f1ae5a16c91c714bc700de6a1515616cb219))
+* **NO-TASK:** Give the README bot a conventional commit message ([b0058c6](https://github.com/linchpin/actions/commit/b0058c601ce02288cc5c550e3fb4c660f4abe44a))
+
 ## [4.32.1](https://github.com/linchpin/actions/compare/v4.32.0...v4.32.1) (2026-12-24)
 
 
