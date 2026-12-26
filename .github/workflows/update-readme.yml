@@ -105,8 +105,10 @@ jobs:
       - name: Update README.md from composer.lock
         uses: linchpin/actions/actions/update-readme@v4
 
-      # Not a conventional commit, on purpose: a release PR merged with a merge
-      # commit would otherwise list it in the next release's notes. No force: if
+      # A conventional commit, because a release PR merged with a merge commit puts
+      # it on the default branch, where a later PR's commitlint range can include
+      # it. release-please stops reading at the release's merge commit, so it stays
+      # out of the next release's notes, as `chore(main): release` does. No force: if
       # release-please rewrote the branch since the checkout, the push fails, and
       # the run that rewrote it regenerates the README.
       - name: Commit onto the release branch
@@ -120,5 +122,5 @@ jobs:
             echo "README.md and composer.lock are already current."
             exit 0
           fi
-          git commit -m "Update README.md plugin list and sync composer.lock"
+          git commit -m "chore(NO-TASK): Update README plugin list and sync composer lock"
           git push origin "HEAD:refs/heads/$BASE"
