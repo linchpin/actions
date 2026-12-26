@@ -51,10 +51,10 @@ linchpin.com did both, and its README date stood still for 24 releases.
 
 ## What lands on the release branch
 
-One commit, `Update README.md plugin list and sync composer.lock`, by Linchpin Bot, touching only `README.md` and `composer.lock`, pushed straight onto the release PR's branch. No pull request is opened. When neither file changed, nothing is committed.
+One commit, `chore(NO-TASK): Update README plugin list and sync composer lock`, by Linchpin Bot, touching only `README.md` and `composer.lock`, pushed straight onto the release PR's branch. No pull request is opened. When neither file changed, nothing is committed.
 
 - **The lock is re-synced** because release-please bumps `version` in `composer.json`, which Composer's content-hash covers, so `composer validate` would fail on the release branch. The re-sync is best effort: when it cannot resolve, it logs `composer update --lock failed; leaving composer.lock unchanged` and the README update still goes ahead.
-- **The message is not a conventional commit**, so a release PR merged with a merge commit does not list it in the next release's notes.
+- **The message is a conventional commit**, so it passes commitlint when a later pull request's commits include it. release-please stops reading at the release's merge commit, so it stays out of the next release's notes.
 - **The push is never forced.** If release-please rewrote the branch in the meantime, the push fails, and the run that rewrote it regenerates the README.
 
 ## Why `GH_BOT_TOKEN`
